@@ -225,19 +225,29 @@ const VoiceSys={
   async say(who,text){
     const key=this.cfg.key,vid=(this.cfg.voices||{})[who];
     if(key&&vid){
-      const ck=who+'|'+text;
-      let url=this.cache.get(ck);
-      if(!url){
-        const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(vid),{
-          method:'POST',
-          headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},
-          body:JSON.stringify({text,model_id:'eleven_multilingual_v2',
-            voice_settings:{stability:.45,similarity_boost:.8,style:.35,use_speaker_boost:true}})});
-        if(!r.ok)throw new Error('elevenlabs '+r.status);
-        url=URL.createObjectURL(await r.blob());this.cache.set(ck,url);
+      try{
+        const ck=who+'|'+text;
+        let url=this.cache.get(ck);
+        if(!url){
+          const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(vid),{
+            method:'POST',
+            headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},
+            body:JSON.stringify({text,model_id:'eleven_multilingual_v2',
+              voice_settings:{stability:.45,similarity_boost:.8,style:.35,use_speaker_boost:true}})});
+          if(!r.ok){
+            const detail=(await r.text().catch(()=>'' )).slice(0,220);
+            throw new Error('ElevenLabs '+r.status+(detail?': '+detail:''));
+          }
+          url=URL.createObjectURL(await r.blob());this.cache.set(ck,url);
+        }
+        await new Promise(res=>{const a=new Audio(url);a.onended=res;a.onerror=res;a.play().catch(res)});
+        return;
+      }catch(e){
+        /* Surface the real API error in the panel, then fall back to tier 2. */
+        console.warn('[VoiceSys]',e);
+        const st=document.getElementById('vStatus');
+        if(st)st.textContent='ElevenLabs failed ('+(e&&e.message||e)+') — browser voice fallback.';
       }
-      await new Promise(res=>{const a=new Audio(url);a.onended=res;a.onerror=res;a.play().catch(res)});
-      return;
     }
     if('speechSynthesis' in window){
       const c=this.chars[who]||this.chars.narrator;
