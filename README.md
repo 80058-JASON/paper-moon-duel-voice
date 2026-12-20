@@ -4,8 +4,10 @@ A voiced ink-and-moonlight arena fighter. Five animal masters stole the moon;
 the Moon-Cat duels them one by one to take it back — and this time, every
 master speaks.
 
-**Play:** open `game/index.html` in any modern browser. No build step, no
-dependencies, one 68 KB file. Keyboard + mouse.
+**Play:** https://80058-jason.github.io/paper-moon-duel-voice/ (verified
+loading 2026-12-20) — or open `game/index.html` in any modern browser. No
+build step, no dependencies, one 68 KB file. Keyboard + mouse.
+**Repo:** https://github.com/80058-JASON/paper-moon-duel-voice
 
 ## The voice layer (ElevenLabs)
 
